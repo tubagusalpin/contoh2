@@ -992,66 +992,118 @@ let MAX_VOL=2014,MAX_H=100;
 let charts={}; 
 let CFG={kritis:20,rendah:40,normal:70,penuh:90}; 
  
-// ══════════════════════════════════════════ 
-// LOGIN 
-// ══════════════════════════════════════════ 
-function doLogin(){ 
-  const u=document.getElementById('loginUser').value; 
-  const p=document.getElementById('loginPass').value; 
-  if(u==='admin'&&p==='admin123'){ 
-    document.getElementById('loginPage').style.display='none'; 
-    document.getElementById('mainApp').classList.add('active'); 
-    document.getElementById('userDisp').textContent='  '+u; 
-    initApp(); 
-  } else { 
-    document.getElementById('loginErr').textContent='✗ Username atau password salah'; 
-    setTimeout(()=>document.getElementById('loginErr').textContent='',2000); 
-  } 
-} 
-document.getElementById('loginPass').addEventListener('keydown',e=>{
-  if(e.key==='Enter') doLogin();
-}); 
- 
-function doLogout(){ 
+// ══════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
 
-  document.getElementById('mainApp').classList.remove('active'); 
-  document.getElementById('loginPage').style.display='flex'; 
-  document.getElementById('loginPass').value=''; 
-} 
- 
-// ══════════════════════════════════════════ 
-// LOGIN BACKGROUND ANIMATION 
-// ══════════════════════════════════════════ 
-(function(){ 
-  const cv=document.getElementById('loginBg'); 
-  const ctx=cv.getContext('2d'); 
-  function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight;} 
-  resize();window.addEventListener('resize',resize); 
-  const 
-dots=Array.from({length:60},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,
-vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3})); 
-  function frame(){ 
-    ctx.clearRect(0,0,cv.width,cv.height); 
-    dots.forEach(d=>{d.x+=d.vx;d.y+=d.vy;if(d.x<0||d.x>cv.width)d.vx*=-
-1;if(d.y<0||d.y>cv.height)d.vy*=-1; 
-      ctx.beginPath();ctx.arc(d.x,d.y,1.5,0,Math.PI*2);ctx.fillStyle='#00aaff';ctx.fill();}); 
-    dots.forEach((a,i)=>dots.forEach((b,j)=>{
-  if(j<=i) return;
+  if (u === 'admin' && p === 'admin123') {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('mainApp').classList.add('active');
+    document.getElementById('userDisp').textContent = ' ' + u;
 
-  const dist=Math.hypot(
-    a.x - b.x,
-    a.y - b.y
-  );
+    if (typeof initApp === 'function') {
+      initApp();
+    }
+  } else {
+    document.getElementById('loginErr').textContent =
+      '✗ Username atau password salah';
 
-  if(dist < 120){
-    ctx.beginPath();
-    ctx.moveTo(a.x,a.y);
-    ctx.lineTo(b.x,b.y);
-    ctx.strokeStyle=`rgba(0,170,255,${0.15*(1-dist/120)})`;
-    ctx.lineWidth=0.5;
-    ctx.stroke();
+    setTimeout(() => {
+      document.getElementById('loginErr').textContent = '';
+    }, 2000);
   }
-}));
+}
+
+document.getElementById('loginPass').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    doLogin();
+  }
+});
+
+function doLogout() {
+  document.getElementById('mainApp').classList.remove('active');
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+
+
+// ══════════════════════════════════════════
+// LOGIN BACKGROUND ANIMATION
+// ══════════════════════════════════════════
+(function () {
+
+  const cv = document.getElementById('loginBg');
+  if (!cv) return;
+
+  const ctx = cv.getContext('2d');
+
+  function resize() {
+    cv.width = window.innerWidth;
+    cv.height = window.innerHeight;
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  const dots = Array.from({ length: 60 }, () => ({
+    x: Math.random() * cv.width,
+    y: Math.random() * cv.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3
+  }));
+
+  function frame() {
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    dots.forEach(d => {
+
+      d.x += d.vx;
+      d.y += d.vy;
+
+      if (d.x < 0 || d.x > cv.width) d.vx *= -1;
+      if (d.y < 0 || d.y > cv.height) d.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#00aaff';
+      ctx.fill();
+    });
+
+    dots.forEach((a, i) => {
+      dots.forEach((b, j) => {
+
+        if (j <= i) return;
+
+        const dist = Math.hypot(
+          a.x - b.x,
+          a.y - b.y
+        );
+
+        if (dist < 120) {
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+
+          ctx.strokeStyle =
+            `rgba(0,170,255,${0.15 * (1 - dist / 120)})`;
+
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      });
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  frame();
+
+})();
  
 // ══════════════════════════════════════════ 
 
